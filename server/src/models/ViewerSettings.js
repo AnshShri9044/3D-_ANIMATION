@@ -69,7 +69,7 @@ const viewerSettingsSchema = new mongoose.Schema(
     },
     environmentPreset: {
       type: String,
-      enum: ['none', 'studio', 'city', 'sunset', 'warehouse', 'dawn'],
+      enum: ['none', 'studio', 'sunset', 'warehouse', 'dawn'],
       default: 'studio',
     },
     hotspots: {

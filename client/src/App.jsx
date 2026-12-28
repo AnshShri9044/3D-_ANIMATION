@@ -11,7 +11,7 @@ import {
   saveViewerSettings,
   uploadModelFile,
 } from './services/api.js';
-import { ALLOWED_EXTENSIONS, DEFAULT_SETTINGS } from './utils/constants.js';
+import { ALLOWED_EXTENSIONS, DEFAULT_SETTINGS, ENVIRONMENT_PRESETS } from './utils/constants.js';
 
 const HEX_REGEX = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 
@@ -253,7 +253,8 @@ export default function App() {
     setWireframeMode(Boolean(preset.wireframeMode));
     setMaterialPreset(preset.materialPreset || 'original');
     if (preset.materialColor) setMaterialColor(preset.materialColor);
-    setEnvironmentPreset(preset.environmentPreset || 'studio');
+    const validEnvs = new Set(ENVIRONMENT_PRESETS.map((e) => e.id));
+    setEnvironmentPreset(validEnvs.has(preset.environmentPreset) ? preset.environmentPreset : 'studio');
     setHotspots(Array.isArray(preset.hotspots) ? preset.hotspots : []);
     setActiveHotspotId(null);
 

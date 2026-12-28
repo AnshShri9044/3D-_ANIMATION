@@ -1,6 +1,9 @@
 # Prism3D — Technical Documentation
 
 **Project:** 3D Product Viewer Web Application (MERN + Three.js)  
+**Repository:** https://github.com/AnshShri9044/3D-_ANIMATION  
+**Live Demo:** https://3-d-animation-rouge.vercel.app/  
+**PDF Version:** [Prism3D_Technical_Document.pdf](./Prism3D_Technical_Document.pdf) (3 pages)  
 **Author:** Full Stack Developer Test Assignment  
 
 ---
@@ -11,7 +14,7 @@ Prism3D is a full-stack web application that enables users to inspect, customize
 
 ### Key Capabilities
 - **Mandatory:** GLB/GLTF loading via Three.js, `OrbitControls` (rotate, zoom, pan), ambient + directional lighting, model upload API (local disk storage returning a generated file URL), background color picker, wireframe toggle, and MongoDB-backed save/fetch viewer settings APIs.
-- **Bonus:** Material finish presets (Original, Matte, Metallic, Glossy, Clay) with color tinting, HDRI environment presets (`studio`, `city`, `sunset`, `warehouse`, `dawn`), and interactive 3D hotspot annotations persisted with viewer presets.
+- **Bonus:** Material finish presets (Original, Matte, Metallic, Glossy, Clay) with color tinting, HDRI environment presets (`studio`, `sunset`, `warehouse`, `dawn`, `none`), and interactive 3D hotspot annotations persisted with viewer presets.
 
 ---
 
@@ -52,12 +55,12 @@ flowchart LR
 
 | Layer | Technology | Purpose |
 | --- | --- | --- |
-| **Frontend** | React 18 + Vite 6 | Fast modular SPA with HMR and clean production bundling |
-| **3D Engine** | Three.js + React Three Fiber + Drei | Declarative WebGL scene, `OrbitControls`, `Environment`, `ContactShadows`, `Html` annotations |
-| **UI Icons** | Lucide React | Lightweight crisp iconography |
-| **Backend** | Node.js (ESM) + Express 4 | REST API, CORS configuration, static asset serving, centralized error handling |
-| **File Upload** | Multer 1.4 | Multipart `.glb`/`.gltf` ingestion, extension whitelist, file-size limit |
-| **Database** | MongoDB + Mongoose 8 | Schema validation, indexing on `timestamp`, CRUD persistence |
+| **Frontend** | React 18.3.1 + Vite 6.0.0 | Fast modular SPA with HMR, dev proxy, and clean production bundling |
+| **3D Engine** | Three.js 0.170.0 + React Three Fiber 8.17.10 + Drei 9.117.3 | Declarative WebGL scene, `OrbitControls`, `Environment`, `ContactShadows`, `Html` annotations |
+| **UI Icons** | Lucide React 0.460.0 | Lightweight crisp iconography |
+| **Backend** | Node.js (ESM) + Express 4.21.2 | REST API, CORS configuration, static asset serving, centralized error handling |
+| **File Upload** | Multer 1.4.5-lts.1 | Multipart `.glb`/`.gltf` ingestion, extension whitelist, 50 MB file-size limit |
+| **Database** | MongoDB + Mongoose 8.9.5 | Schema validation, indexing on `timestamp`, CRUD persistence |
 | **Deployment** | Vercel (Client) + Render (API) + MongoDB Atlas | Zero-ops cloud hosting for demo submission |
 
 ---
@@ -112,7 +115,8 @@ flowchart LR
 │       └── utils/
 │           └── validators.js        # Hex color & filename sanitization helpers
 ├── docs/
-│   └── TECHNICAL_DOC.md
+│   ├── TECHNICAL_DOC.md
+│   └── Prism3D_Technical_Document.pdf
 ├── .gitignore
 └── README.md
 ```

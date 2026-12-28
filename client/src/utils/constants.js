@@ -26,7 +26,6 @@ export const MATERIAL_PRESETS = [
 export const ENVIRONMENT_PRESETS = [
   { id: 'none', label: 'None' },
   { id: 'studio', label: 'Studio' },
-  { id: 'city', label: 'City' },
   { id: 'sunset', label: 'Sunset' },
   { id: 'warehouse', label: 'Warehouse' },
   { id: 'dawn', label: 'Dawn' },

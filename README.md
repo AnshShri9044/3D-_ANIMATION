@@ -2,6 +2,9 @@
 
 A full-stack 3D Product Viewer web application built with **React**, **Three.js (React Three Fiber)**, **Node.js**, **Express**, and **MongoDB**.
 
+- **Live Demo:** https://3-d-animation-rouge.vercel.app/
+- **Technical Document (PDF):** [docs/Prism3D_Technical_Document.pdf](./docs/Prism3D_Technical_Document.pdf)
+
 ## Features
 
 ### Mandatory
@@ -14,7 +17,7 @@ A full-stack 3D Product Viewer web application built with **React**, **Three.js 
 
 ### Bonus
 - Material finish overrides (original, matte, metallic, glossy, custom tint)
-- HDRI environment presets (`studio`, `city`, `sunset`, `warehouse`, `dawn`, `none`)
+- HDRI environment presets (`studio`, `sunset`, `warehouse`, `dawn`, `none`)
 - Interactive 3D hotspots / annotations (add, view, clear)
 
 ## Project Structure
