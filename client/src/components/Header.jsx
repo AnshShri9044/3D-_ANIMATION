@@ -1,4 +1,4 @@
-import { Box, Database, PanelRight, RotateCcw, Save, WifiOff } from 'lucide-react';
+import { Box, Database, PanelRight, RotateCcw, Save } from 'lucide-react';
 
 export default function Header({
   modelName,
@@ -38,23 +38,19 @@ export default function Header({
       </div>
 
       <div className="header-right">
-        <div
-          className={`status-pill ${
-            isConnected ? 'status-ok' : isApiOnly ? 'status-warn' : 'status-off'
-          }`}
-          title={
-            isConnected
-              ? 'Backend API & MongoDB connected'
-              : isApiOnly
-              ? 'API running, MongoDB not connected yet'
-              : 'Backend offline — running in local preview mode'
-          }
-        >
-          {isConnected || isApiOnly ? <Database size={13} /> : <WifiOff size={13} />}
-          <span>
-            {isConnected ? 'MongoDB Live' : isApiOnly ? 'DB Offline' : 'Local Mode'}
-          </span>
-        </div>
+        {(isConnected || isApiOnly) && (
+          <div
+            className={`status-pill ${isConnected ? 'status-ok' : 'status-warn'}`}
+            title={
+              isConnected
+                ? 'Backend API & MongoDB connected'
+                : 'API running, MongoDB not connected yet'
+            }
+          >
+            <Database size={13} />
+            <span>{isConnected ? 'MongoDB Live' : 'DB Offline'}</span>
+          </div>
+        )}
 
         <button
           type="button"
