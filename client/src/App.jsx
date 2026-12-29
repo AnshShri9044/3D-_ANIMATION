@@ -32,6 +32,8 @@ export default function App() {
   const [modelUrl, setModelUrl] = useState(null);
   const [modelName, setModelName] = useState('Studio Monitor (Sample)');
   const [modelStats, setModelStats] = useState(null);
+  const [modelPosition, setModelPosition] = useState(DEFAULT_SETTINGS.modelPosition);
+  const [moveMode, setMoveMode] = useState(false);
   const [uploadedModels, setUploadedModels] = useState([]);
   const [uploading, setUploading] = useState(false);
 
@@ -134,6 +136,7 @@ export default function App() {
       setModelUrl(uploaded.url);
       setModelName(uploaded.originalName || uploaded.filename);
       setModelStats(null);
+      setModelPosition(DEFAULT_SETTINGS.modelPosition);
       setHotspots([]);
       setActiveHotspotId(null);
       setResetTrigger((n) => n + 1);
@@ -149,6 +152,7 @@ export default function App() {
       setModelUrl(localUrl);
       setModelName(`${file.name} (local preview)`);
       setModelStats(null);
+      setModelPosition(DEFAULT_SETTINGS.modelPosition);
       setHotspots([]);
       setResetTrigger((n) => n + 1);
       showToast(`Loaded locally (upload failed: ${err.message}).`, 'info');
@@ -161,6 +165,7 @@ export default function App() {
     setModelUrl(url);
     setModelName(name);
     setModelStats(null);
+    setModelPosition(DEFAULT_SETTINGS.modelPosition);
     setHotspots([]);
     setActiveHotspotId(null);
     setResetTrigger((n) => n + 1);
@@ -174,18 +179,40 @@ export default function App() {
     setModelUrl(null);
     setModelName('Studio Monitor (Sample)');
     setModelStats(null);
+    setModelPosition(DEFAULT_SETTINGS.modelPosition);
     setHotspots([]);
     setActiveHotspotId(null);
     setResetTrigger((n) => n + 1);
   };
 
-  const handleAddHotspot = (position) => {
+  const handleToggleMoveMode = () => {
+    setMoveMode((prev) => {
+      const next = !prev;
+      if (next) setHotspotMode(false);
+      return next;
+    });
+  };
+
+  const handleToggleHotspotMode = () => {
+    setHotspotMode((prev) => {
+      const next = !prev;
+      if (next) setMoveMode(false);
+      return next;
+    });
+  };
+
+  const handleAddHotspot = (worldPosition) => {
     const id = `pin-${Date.now()}`;
+    const localPosition = [
+      Number((worldPosition[0] - modelPosition[0]).toFixed(3)),
+      Number((worldPosition[1] - modelPosition[1]).toFixed(3)),
+      Number((worldPosition[2] - modelPosition[2]).toFixed(3)),
+    ];
     const newPin = {
       id,
       label: `Feature ${hotspots.length + 1}`,
       description: '',
-      position,
+      position: localPosition,
     };
     setHotspots((prev) => [...prev, newPin]);
     setActiveHotspotId(id);
@@ -207,7 +234,13 @@ export default function App() {
     setActiveHotspotId(id);
     if (id) {
       const target = hotspots.find((s) => s.id === id);
-      if (target) setFocusPosition(target.position);
+      if (target) {
+        setFocusPosition([
+          target.position[0] + modelPosition[0],
+          target.position[1] + modelPosition[1],
+          target.position[2] + modelPosition[2],
+        ]);
+      }
     }
   };
 
@@ -227,6 +260,7 @@ export default function App() {
         wireframeMode,
         modelUrl: isPersistedUrl ? modelUrl : null,
         modelName,
+        modelPosition,
         materialPreset,
         materialColor: materialPreset === 'original' || materialPreset === 'clay' ? null : materialColor,
         environmentPreset,
@@ -257,6 +291,11 @@ export default function App() {
     setEnvironmentPreset(validEnvs.has(preset.environmentPreset) ? preset.environmentPreset : 'studio');
     setHotspots(Array.isArray(preset.hotspots) ? preset.hotspots : []);
     setActiveHotspotId(null);
+    setModelPosition(
+      Array.isArray(preset.modelPosition) && preset.modelPosition.length === 3
+        ? preset.modelPosition
+        : DEFAULT_SETTINGS.modelPosition
+    );
 
     if (preset.modelUrl) {
       setModelUrl(preset.modelUrl);
@@ -285,6 +324,8 @@ export default function App() {
         modelName={modelName}
         modelStats={modelStats}
         backendStatus={backendStatus}
+        moveMode={moveMode}
+        onToggleMoveMode={handleToggleMoveMode}
         onResetCamera={() => {
           setFocusPosition(null);
           setResetTrigger((n) => n + 1);
@@ -298,6 +339,9 @@ export default function App() {
       <main className="workspace">
         <SceneCanvas
           modelUrl={modelUrl}
+          modelPosition={modelPosition}
+          moveMode={moveMode}
+          onModelPositionChange={setModelPosition}
           backgroundColor={backgroundColor}
           wireframeMode={wireframeMode}
           materialPreset={materialPreset}
@@ -333,6 +377,11 @@ export default function App() {
           onEnvironmentPresetChange={setEnvironmentPreset}
           showGrid={showGrid}
           onToggleGrid={() => setShowGrid((prev) => !prev)}
+          modelPosition={modelPosition}
+          moveMode={moveMode}
+          onToggleMoveMode={handleToggleMoveMode}
+          onModelPositionChange={setModelPosition}
+          onResetPosition={() => setModelPosition(DEFAULT_SETTINGS.modelPosition)}
           modelUrl={modelUrl}
           uploadedModels={uploadedModels}
           uploading={uploading}
@@ -341,7 +390,7 @@ export default function App() {
           onUseSampleModel={handleUseSampleModel}
           hotspots={hotspots}
           hotspotMode={hotspotMode}
-          onToggleHotspotMode={() => setHotspotMode((prev) => !prev)}
+          onToggleHotspotMode={handleToggleHotspotMode}
           activeHotspotId={activeHotspotId}
           onSelectHotspot={handleSelectHotspot}
           onUpdateHotspot={handleUpdateHotspot}

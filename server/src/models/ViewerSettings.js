@@ -52,6 +52,14 @@ const viewerSettingsSchema = new mongoose.Schema(
       maxlength: 120,
       default: null,
     },
+    modelPosition: {
+      type: [Number],
+      default: [0, 0, 0],
+      validate: {
+        validator: (arr) => Array.isArray(arr) && arr.length === 3 && arr.every(Number.isFinite),
+        message: 'modelPosition must be an array of 3 numbers [x, y, z].',
+      },
+    },
     materialPreset: {
       type: String,
       enum: ['original', 'matte', 'metallic', 'glossy', 'clay'],

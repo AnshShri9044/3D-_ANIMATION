@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
-import { ContactShadows, Environment, Grid, OrbitControls } from '@react-three/drei';
-import { Loader2, Crosshair } from 'lucide-react';
+import { ContactShadows, Environment, Grid, OrbitControls, TransformControls } from '@react-three/drei';
+import { Loader2, Crosshair, Move } from 'lucide-react';
 import SampleModel from './SampleModel.jsx';
 import GltfModel from './GltfModel.jsx';
 import HotspotMarkers from './HotspotMarkers.jsx';
@@ -10,7 +10,40 @@ import ErrorBoundary from '../ErrorBoundary.jsx';
 const DEFAULT_CAMERA_POS = [3.6, 2.5, 4.1];
 const DEFAULT_TARGET = [0, 1.0, 0];
 
-function CameraController({ resetTrigger, focusPosition }) {
+function ModelTransformGizmo({ target, onDraggingChange, onPositionChange }) {
+  const transformRef = useRef(null);
+
+  useEffect(() => {
+    const controls = transformRef.current;
+    if (!controls) return;
+
+    const handleDraggingChanged = (event) => {
+      const dragging = Boolean(event.value);
+      onDraggingChange(dragging);
+
+      if (!dragging && target) {
+        const { x, y, z } = target.position;
+        onPositionChange([
+          Number(x.toFixed(2)),
+          Number(y.toFixed(2)),
+          Number(z.toFixed(2)),
+        ]);
+      }
+    };
+
+    controls.addEventListener('dragging-changed', handleDraggingChanged);
+    return () => {
+      controls.removeEventListener('dragging-changed', handleDraggingChanged);
+      onDraggingChange(false);
+    };
+  }, [target, onDraggingChange, onPositionChange]);
+
+  if (!target) return null;
+
+  return <TransformControls ref={transformRef} object={target} mode="translate" size={0.9} />;
+}
+
+function CameraController({ resetTrigger, focusPosition, enabled = true }) {
   const controlsRef = useRef(null);
   const { camera } = useThree();
 
@@ -33,6 +66,7 @@ function CameraController({ resetTrigger, focusPosition }) {
     <OrbitControls
       ref={controlsRef}
       makeDefault
+      enabled={enabled}
       enableDamping
       dampingFactor={0.08}
       enablePan
@@ -63,6 +97,9 @@ function isLightColor(hex) {
 
 export default function SceneCanvas({
   modelUrl,
+  modelPosition = [0, 0, 0],
+  moveMode = false,
+  onModelPositionChange,
   backgroundColor,
   wireframeMode,
   materialPreset,
@@ -84,6 +121,8 @@ export default function SceneCanvas({
   const [loading, setLoading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [loadError, setLoadError] = useState(null);
+  const [modelGroup, setModelGroup] = useState(null);
+  const [isDraggingModel, setIsDraggingModel] = useState(false);
   const lightBg = isLightColor(backgroundColor);
 
   useEffect(() => {
@@ -116,49 +155,59 @@ export default function SceneCanvas({
           {/* Bonus: HDRI Environment lighting */}
           {environmentPreset !== 'none' && <Environment preset={environmentPreset} />}
 
-          {/* Active 3D model */}
-          {modelUrl ? (
-            <GltfModel
-              url={modelUrl}
-              wireframeMode={wireframeMode}
-              materialPreset={materialPreset}
-              materialColor={materialColor}
-              hotspotMode={hotspotMode}
-              onAddHotspot={onAddHotspot}
-              onLoadStart={() => {
-                setLoading(true);
-                setProgress(0);
-                setLoadError(null);
-              }}
-              onLoadProgress={(pct) => setProgress(pct)}
-              onLoadComplete={(stats) => {
-                setLoading(false);
-                setProgress(100);
-                onModelStats?.(stats);
-              }}
-              onLoadError={(msg) => {
-                setLoading(false);
-                setLoadError(msg);
-                onError?.(msg);
-              }}
+          {/* Active 3D model + attached hotspots */}
+          <group ref={setModelGroup} position={modelPosition}>
+            {modelUrl ? (
+              <GltfModel
+                url={modelUrl}
+                wireframeMode={wireframeMode}
+                materialPreset={materialPreset}
+                materialColor={materialColor}
+                hotspotMode={hotspotMode}
+                onAddHotspot={onAddHotspot}
+                onLoadStart={() => {
+                  setLoading(true);
+                  setProgress(0);
+                  setLoadError(null);
+                }}
+                onLoadProgress={(pct) => setProgress(pct)}
+                onLoadComplete={(stats) => {
+                  setLoading(false);
+                  setProgress(100);
+                  onModelStats?.(stats);
+                }}
+                onLoadError={(msg) => {
+                  setLoading(false);
+                  setLoadError(msg);
+                  onError?.(msg);
+                }}
+              />
+            ) : (
+              <SampleModel
+                wireframeMode={wireframeMode}
+                materialPreset={materialPreset}
+                materialColor={materialColor}
+                hotspotMode={hotspotMode}
+                onAddHotspot={onAddHotspot}
+              />
+            )}
+
+            {/* Bonus: 3D Hotspot Annotations */}
+            <HotspotMarkers
+              hotspots={hotspots}
+              activeHotspotId={activeHotspotId}
+              onSelectHotspot={onSelectHotspot}
+              onRemoveHotspot={onRemoveHotspot}
             />
-          ) : (
-            <SampleModel
-              wireframeMode={wireframeMode}
-              materialPreset={materialPreset}
-              materialColor={materialColor}
-              hotspotMode={hotspotMode}
-              onAddHotspot={onAddHotspot}
+          </group>
+
+          {moveMode && modelGroup && (
+            <ModelTransformGizmo
+              target={modelGroup}
+              onDraggingChange={setIsDraggingModel}
+              onPositionChange={onModelPositionChange}
             />
           )}
-
-          {/* Bonus: 3D Hotspot Annotations */}
-          <HotspotMarkers
-            hotspots={hotspots}
-            activeHotspotId={activeHotspotId}
-            onSelectHotspot={onSelectHotspot}
-            onRemoveHotspot={onRemoveHotspot}
-          />
 
           <ContactShadows
             position={[0, 0.002, 0]}
@@ -183,7 +232,11 @@ export default function SceneCanvas({
             />
           )}
 
-          <CameraController resetTrigger={resetTrigger} focusPosition={focusPosition} />
+          <CameraController
+            resetTrigger={resetTrigger}
+            focusPosition={focusPosition}
+            enabled={!isDraggingModel}
+          />
         </Canvas>
       </ErrorBoundary>
 
@@ -208,7 +261,14 @@ export default function SceneCanvas({
         </div>
       )}
 
-      {hotspotMode && (
+      {moveMode && (
+        <div className="viewport-banner">
+          <Move size={14} />
+          Drag the X / Y / Z arrows to move the item
+        </div>
+      )}
+
+      {hotspotMode && !moveMode && (
         <div className="viewport-banner">
           <Crosshair size={14} />
           Click anywhere on the 3D model to place a hotspot

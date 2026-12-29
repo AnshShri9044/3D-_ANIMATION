@@ -1,9 +1,11 @@
-import { Box, Database, PanelRight, RotateCcw, Save } from 'lucide-react';
+import { Box, Database, Move, PanelRight, RotateCcw, Save } from 'lucide-react';
 
 export default function Header({
   modelName,
   modelStats,
   backendStatus,
+  moveMode,
+  onToggleMoveMode,
   onResetCamera,
   onQuickSave,
   saving,
@@ -51,6 +53,16 @@ export default function Header({
             <span>{isConnected ? 'MongoDB Live' : 'DB Offline'}</span>
           </div>
         )}
+
+        <button
+          type="button"
+          className={`btn btn-ghost ${moveMode ? 'active' : ''}`}
+          onClick={onToggleMoveMode}
+          title="Move item in 3D scene"
+        >
+          <Move size={15} />
+          <span className="hide-sm">{moveMode ? 'Moving' : 'Move Item'}</span>
+        </button>
 
         <button
           type="button"

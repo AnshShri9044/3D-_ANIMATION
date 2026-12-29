@@ -13,6 +13,7 @@ export async function saveSettings(req, res, next) {
       wireframeMode,
       modelUrl,
       modelName,
+      modelPosition,
       materialPreset,
       materialColor,
       environmentPreset,
@@ -42,12 +43,26 @@ export async function saveSettings(req, res, next) {
       });
     }
 
+    const hasModelPosition = modelPosition !== undefined && modelPosition !== null;
+    const isValidPosition =
+      Array.isArray(modelPosition) &&
+      modelPosition.length === 3 &&
+      modelPosition.every((val) => typeof val === 'number' && Number.isFinite(val));
+
+    if (hasModelPosition && !isValidPosition) {
+      return res.status(400).json({
+        success: false,
+        message: 'modelPosition must be an array of 3 finite numbers [x, y, z].',
+      });
+    }
+
     const doc = await ViewerSettings.create({
       name: typeof name === 'string' && name.trim() ? name.trim() : 'Untitled Preset',
       backgroundColor: normalizeHexColor(backgroundColor),
       wireframeMode,
       modelUrl: typeof modelUrl === 'string' && modelUrl.trim() ? modelUrl.trim() : null,
       modelName: typeof modelName === 'string' && modelName.trim() ? modelName.trim() : null,
+      modelPosition: hasModelPosition ? modelPosition : [0, 0, 0],
       materialPreset: materialPreset || 'original',
       materialColor: materialColor ? normalizeHexColor(materialColor) : null,
       environmentPreset: environmentPreset || 'studio',

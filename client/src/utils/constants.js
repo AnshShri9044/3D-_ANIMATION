@@ -4,6 +4,7 @@ export const DEFAULT_SETTINGS = {
   materialPreset: 'original',
   materialColor: '#38bdf8',
   environmentPreset: 'studio',
+  modelPosition: [0, 0, 0],
 };
 
 export const BACKGROUND_SWATCHES = [

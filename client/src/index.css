@@ -559,6 +559,12 @@ textarea {
   border-color: var(--border-strong);
 }
 
+.btn-ghost.active {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
 .btn-danger-ghost {
   background: transparent;
   border-color: rgba(248, 113, 113, 0.25);
@@ -611,10 +617,58 @@ textarea {
   font-size: 11px;
   cursor: pointer;
   padding: 2px 4px;
+  color: var(--accent);
 }
 
 .text-btn.danger {
   color: var(--danger);
+}
+
+/* Item position controls */
+.axis-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.axis-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.axis-label {
+  width: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.axis-x {
+  color: #f87171;
+}
+
+.axis-y {
+  color: #4ade80;
+}
+
+.axis-z {
+  color: #60a5fa;
+}
+
+.axis-slider {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.axis-input {
+  width: 64px;
+  text-align: right;
+  flex-shrink: 0;
 }
 
 /* Dropzone & Lists */

@@ -7,6 +7,7 @@ import {
   Layers,
   Loader2,
   MapPin,
+  Move,
   Palette,
   RefreshCw,
   Save,
@@ -45,6 +46,12 @@ export default function ControlPanel({
   onEnvironmentPresetChange,
   showGrid,
   onToggleGrid,
+  // Transform / Position
+  modelPosition,
+  moveMode,
+  onToggleMoveMode,
+  onModelPositionChange,
+  onResetPosition,
   // Models
   modelUrl,
   uploadedModels,
@@ -175,6 +182,71 @@ export default function ControlPanel({
                 <input type="checkbox" checked={showGrid} onChange={onToggleGrid} />
                 <span className="toggle-switch" />
               </label>
+            </section>
+
+            <section className="panel-section">
+              <div className="section-title-row">
+                <div className="section-title inline">
+                  <Move size={14} />
+                  <h3>Item Position</h3>
+                </div>
+                {(modelPosition[0] !== 0 || modelPosition[1] !== 0 || modelPosition[2] !== 0) && (
+                  <button type="button" className="text-btn" onClick={onResetPosition}>
+                    Reset
+                  </button>
+                )}
+              </div>
+
+              <button
+                type="button"
+                className={`btn w-full ${moveMode ? 'btn-accent' : 'btn-secondary'}`}
+                onClick={onToggleMoveMode}
+              >
+                <Move size={15} />
+                {moveMode ? 'Disable Move Mode' : 'Drag to Move Item'}
+              </button>
+
+              <p className="help-text mt-xs">
+                {moveMode
+                  ? 'Drag the red (X), green (Y), or blue (Z) arrows on the model to reposition it.'
+                  : 'Turn on Move Mode to drag the item in the scene, or set X / Y / Z coordinates below.'}
+              </p>
+
+              <div className="axis-controls">
+                {['X', 'Y', 'Z'].map((axis, idx) => (
+                  <label key={axis} className="axis-row">
+                    <span className={`axis-label axis-${axis.toLowerCase()}`}>{axis}</span>
+                    <input
+                      type="range"
+                      className="axis-slider"
+                      min={-5}
+                      max={5}
+                      step={0.1}
+                      value={modelPosition[idx]}
+                      onChange={(e) => {
+                        const value = Number(e.target.value);
+                        if (!Number.isFinite(value)) return;
+                        const next = [...modelPosition];
+                        next[idx] = Number(value.toFixed(2));
+                        onModelPositionChange(next);
+                      }}
+                    />
+                    <input
+                      type="number"
+                      className="text-input compact mono axis-input"
+                      step={0.1}
+                      value={modelPosition[idx]}
+                      aria-label={`${axis} position`}
+                      onChange={(e) => {
+                        const value = parseFloat(e.target.value);
+                        const next = [...modelPosition];
+                        next[idx] = Number.isFinite(value) ? Number(value.toFixed(2)) : 0;
+                        onModelPositionChange(next);
+                      }}
+                    />
+                  </label>
+                ))}
+              </div>
             </section>
 
             <section className="panel-section">
@@ -491,6 +563,12 @@ export default function ControlPanel({
                         {preset.hotspots?.length > 0 && (
                           <span className="mini-tag">{preset.hotspots.length} pins</span>
                         )}
+                        {Array.isArray(preset.modelPosition) &&
+                          preset.modelPosition.some((v) => v !== 0) && (
+                            <span className="mini-tag mono">
+                              ({preset.modelPosition.map((v) => Number(v).toFixed(1)).join(', ')})
+                            </span>
+                          )}
                       </div>
 
                       <div className="preset-actions">
